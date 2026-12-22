@@ -12462,10 +12462,21 @@ document.getElementById('connect')!.addEventListener('click', async () => {
 
   let req: ConnectRequest;
   if (authMode === 'key') {
-    const keyPath = (document.getElementById('keyPath') as HTMLInputElement).value;
+    const keyPath = (document.getElementById('keyPath') as HTMLInputElement).value.trim();
     const passphrase = (document.getElementById('passphrase') as HTMLInputElement).value;
     const useAgent = (document.getElementById('use-ssh-agent') as HTMLInputElement).checked;
     const internalAgent = (document.getElementById('use-internal-agent') as HTMLInputElement).checked;
+    // Key mode with nothing to authenticate with used to reach the server
+    // and come back as "attempted methods [none]", which says nothing
+    // about what to fix.
+    // The memory agent loads the key file too, so only the SSH agent
+    // works without one.
+    if (!keyPath && !useAgent) {
+      showConnectError(internalAgent
+        ? 'The Xpecter memory agent needs a key file: type its path or use Browse….'
+        : 'Choose a key file (type its path or use Browse…), or tick "Use SSH agent".');
+      return;
+    }
     const forwardAgent = useAgent && (document.getElementById('forward-agent') as HTMLInputElement).checked;
     const x11 = (document.getElementById('x11-toggle') as HTMLInputElement).checked;
     req = { host, port, user, keyPath, passphrase, useAgent, internalAgent, forwardAgent, x11, jumpHost, terminalSpeed };

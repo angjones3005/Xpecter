@@ -592,7 +592,7 @@ func (a *App) Connect(req ConnectRequest) (ConnectResult, error) {
 	startedAt := time.Now()
 	sess, err := sshclient.Dial(sshclient.Config{
 		Host: req.Host, Port: req.Port, User: req.User,
-		Password: req.Password, KeyPath: req.KeyPath, Passphrase: req.Passphrase,
+		Password: req.Password, KeyPath: expandLeadingHome(req.KeyPath), Passphrase: req.Passphrase,
 		UseAgent:             req.UseAgent,
 		InternalAgent:        req.InternalAgent,
 		ForwardAgent:         req.ForwardAgent,
